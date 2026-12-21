@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --app-height: 100dvh;
+}
+
+@layer base {
+  html, body {
+    width: 100%;
+    max-width: 100vw;
+    height: 100%;
+    min-height: var(--app-height);
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    background-color: #FAF8F5;
+    color: #1E1B24;
+  }
+
+  /* Prevent Android WebView & iOS Safari zoom/jump when keyboard opens */
+  input, select, textarea {
+    font-size: 16px !important;
+    scroll-margin-bottom: 120px;
+  }
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 100vw;
+  min-height: var(--app-height);
+  overflow-x: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.5rem);
+}
+
+/* Automatically hide phone bottom nav while virtual keyboard is open */
+body.keyboard-open .mobile-bottom-nav {
+  display: none !important;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D6CEDC;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B8836B;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
