@@ -1,0 +1,17 @@
+{
+  "name": "Simple Cosmetics POS",
+  "short_name": "Cosmetics POS",
+  "description": "Multi-Branch Cosmetics & Skincare Point of Sale System",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1E1B24",
+  "theme_color": "#1E1B24",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
