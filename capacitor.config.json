@@ -1,0 +1,8 @@
+{
+  "appId": "com.simplecosmetics.pos",
+  "appName": "Simple Cosmetics POS",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
