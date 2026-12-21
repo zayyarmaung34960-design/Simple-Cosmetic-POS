@@ -1,0 +1,114 @@
+name: Build Simple Cosmetics POS APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Dependencies & Build Web Bundle
+        run: |
+          npm install
+          npm run build
+
+      - name: Prepare Capacitor Android Project
+        run: |
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+          npm run android:setup
+
+      - name: Apply Maven 429 Google Mirror Fix
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = ["android/build.gradle", "android/app/build.gradle", "android/capacitor-cordova-android-plugins/build.gradle"];
+            for (const f of files) {
+              if (!fs.existsSync(f)) continue;
+              let c = fs.readFileSync(f, "utf8");
+              if (!c.includes("maven-central.storage-download.googleapis.com")) {
+                c = c.replace(/mavenCentral\(\)/g, "maven { url \"https://maven-central.storage-download.googleapis.com/maven2/\" }\n        mavenCentral()");
+                fs.writeFileSync(f, c);
+              }
+            }
+          '
+
+      - name: Prepare Signing Keystore (Fixed Secret or Ephemeral Fallback)
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          K_ALIAS: ${{ secrets.KEY_ALIAS }}
+          K_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KS_PASS" ] && [ -n "$K_ALIAS" ]; then
+            echo "Using Fixed Production Keystore from GitHub Secrets"
+            echo "$KEYSTORE_B64" | base64 --decode > android/app/release.jks
+            echo "ks_pass=$KS_PASS" >> $GITHUB_OUTPUT
+            echo "k_alias=$K_ALIAS" >> $GITHUB_OUTPUT
+            echo "k_pass=${K_PASS:-$KS_PASS}" >> $GITHUB_OUTPUT
+            echo "mode=FIXED_PERMANENT" >> $GITHUB_OUTPUT
+          else
+            echo "Secrets not set yet -> Using temporary signing keystore"
+            keytool -genkeypair -v -keystore android/app/release.jks \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias cosmetics_temp -storepass temp123456 -keypass temp123456 \
+              -dname "CN=Simple Cosmetics POS, O=SimplePOS, C=MM"
+            echo "ks_pass=temp123456" >> $GITHUB_OUTPUT
+            echo "k_alias=cosmetics_temp" >> $GITHUB_OUTPUT
+            echo "k_pass=temp123456" >> $GITHUB_OUTPUT
+            echo "mode=TEMPORARY" >> $GITHUB_OUTPUT
+          fi
+
+          SHA1=$(keytool -list -v -keystore android/app/release.jks \
+            -alias "$(grep '^k_alias=' $GITHUB_OUTPUT | cut -d= -f2)" \
+            -storepass "$(grep '^ks_pass=' $GITHUB_OUTPUT | cut -d= -f2)" | grep "SHA1:" | awk '{print $2}')
+          echo "sha1=$SHA1" >> $GITHUB_OUTPUT
+
+      - name: Build Signed Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="$(pwd)/app/release.jks" \
+            -Pandroid.injected.signing.store.password="${{ steps.keystore.outputs.ks_pass }}" \
+            -Pandroid.injected.signing.key.alias="${{ steps.keystore.outputs.k_alias }}" \
+            -Pandroid.injected.signing.key.password="${{ steps.keystore.outputs.k_pass }}"
+
+          APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          cp "$APK_PATH" ../Simple-Cosmetics-POS.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Simple Cosmetics POS v1.0.${{ github.run_number }}
+          files: Simple-Cosmetics-POS.apk
+          body: |
+            ### Simple Cosmetics POS (Android APK)
+            - **Package ID:** `com.simplecosmetics.pos`
+            - **Keystore Mode:** `${{ steps.keystore.outputs.mode }}`
+            - **SHA-1 Fingerprint (For Firebase Google Login):** `${{ steps.keystore.outputs.sha1 }}`
+
+            Firebase Console -> Project Settings -> Android App (`com.simplecosmetics.pos`) -> **Add fingerprint** တွင် အထက်ပါ SHA-1 ကို ထည့်ပေးပါ။ (Fixed Keystore Secrets ထည့်ပြီးပါက နောက်ထွက်မည့် Version တိုင်း SHA-1 ထပ်ပြောင်းတော့မည် မဟုတ်ပါ။)
