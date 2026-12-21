@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "452654824392",
+    "project_id": "simple-cosmetic-pos",
+    "storage_bucket": "simple-cosmetic-pos.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:452654824392:android:55a6212c8e4760ff2bdefd",
+        "android_client_info": {
+          "package_name": "com.simplecosmetics.pos"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "452654824392-39fnqmn9bf7ov3c32r05qq19jaqgpljt.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDE9DNBDXj_MMLIBzYfa3aaS8Iw-atS0rw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "452654824392-39fnqmn9bf7ov3c32r05qq19jaqgpljt.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
