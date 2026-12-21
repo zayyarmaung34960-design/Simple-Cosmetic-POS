@@ -12,14 +12,13 @@ import {
 } from 'firebase/firestore';
 import { INTERNAL_EMAIL_DOMAIN } from '../config/constants.js';
 
-// Replace these values with your Firebase Project Web App Config from Firebase Console -> Project Settings
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'REPLACE_WITH_YOUR_API_KEY',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'REPLACE_WITH_YOUR_AUTH_DOMAIN',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'REPLACE_WITH_YOUR_PROJECT_ID',
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'REPLACE_WITH_YOUR_STORAGE_BUCKET',
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || 'REPLACE_WITH_YOUR_SENDER_ID',
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || 'REPLACE_WITH_YOUR_APP_ID',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyBIxsCUgvY4-n7sASgDSwwNZNKZa-OIW2I',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'simple-cosmetic-pos.firebaseapp.com',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'simple-cosmetic-pos',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'simple-cosmetic-pos.firebasestorage.app',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '452654824392',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:452654824392:web:3d2b9109d3c62a002bdefd',
 };
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
